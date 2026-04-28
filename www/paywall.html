@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src * 'self' 'unsafe-inline' 'unsafe-eval' data: gap: https://ssl.gstatic.com https://fonts.googleapis.com https://fonts.gstatic.com;">
+  <title>Household Hub Premium</title>
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Root ── */
+    :root {
+      --primary: #6366F1;
+      --primary-glow: rgba(99, 102, 241, 0.35);
+      --annual-accent: #10B981;
+      --monthly-accent: #6366F1;
+      --bg: #0A0A0F;
+      --card-bg: #13131A;
+      --card-border: rgba(255,255,255,0.08);
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #475569;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Safe area ── */
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* ── Scroll container ── */
+    .paywall-scroll {
+      min-height: 100vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ── Background gradient ── */
+    .paywall-scroll::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background:
+        radial-gradient(ellipse at 30% 20%, rgba(99,102,241,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse at 70% 80%, rgba(139,92,246,0.12) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .paywall-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 48px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ── Logo / App Icon ── */
+    .app-icon {
+      width: 88px;
+      height: 88px;
+      background: linear-gradient(145deg, #6366F1, #8B5CF6);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      margin-bottom: 16px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.1) inset,
+        0 8px 32px rgba(99,102,241,0.4),
+        0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    /* ── App name ── */
+    .app-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--primary);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    /* ── Headline ── */
+    .headline {
+      font-size: 28px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 28px;
+    }
+
+    .headline span {
+      background: linear-gradient(135deg, #818CF8, #C084FC, #F472B6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Feature list ── */
+    .features {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .feature-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .feature-text {
+      flex: 1;
+    }
+
+    .feature-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* ── Pricing toggle ── */
+    .pricing-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      align-self: flex-start;
+    }
+
+    .pricing-toggle {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .pricing-option {
+      flex: 1;
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .pricing-option.selected-annual {
+      border-color: var(--annual-accent);
+      background: rgba(16, 185, 129, 0.08);
+      box-shadow: 0 0 0 1px var(--annual-accent), 0 4px 20px rgba(16,185,129,0.15);
+    }
+
+    .pricing-option.selected-monthly {
+      border-color: var(--monthly-accent);
+      background: rgba(99, 102, 241, 0.08);
+      box-shadow: 0 0 0 1px var(--monthly-accent), 0 4px 20px rgba(99,102,241,0.15);
+    }
+
+    .pricing-badge {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--annual-accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .pricing-period {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .pricing-amount {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .pricing-per {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .pricing-save {
+      font-size: 11px;
+      color: var(--annual-accent);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .pricing-check {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .pricing-option.selected-annual .pricing-check {
+      background: var(--annual-accent);
+      color: #fff;
+      opacity: 1;
+    }
+
+    .pricing-option.selected-monthly .pricing-check {
+      background: var(--monthly-accent);
+      color: #fff;
+      opacity: 1;
+    }
+
+    /* ── Trial note ── */
+    .trial-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .trial-note strong {
+      color: var(--text);
+    }
+
+    /* ── CTA Button ── */
+    .cta-button {
+      width: 100%;
+      background: linear-gradient(135deg, #6366F1, #8B5CF6);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 18px 24px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: -0.01em;
+      box-shadow:
+        0 4px 20px rgba(99,102,241,0.5),
+        0 1px 0 rgba(255,255,255,0.15) inset;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      margin-bottom: 16px;
+    }
+
+    .cta-button:hover {
+      opacity: 0.95;
+    }
+
+    .cta-button:active {
+      transform: scale(0.98);
+      box-shadow: 0 2px 10px rgba(99,102,241,0.4);
+    }
+
+    .cta-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .cta-button .btn-spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+
+    .cta-button.loading .btn-text { display: none; }
+    .cta-button.loading .btn-spinner { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Restore link ── */
+    .restore-link {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 10px 20px;
+      border-radius: 8px;
+      -webkit-tap-highlight-color: transparent;
+      margin-bottom: 8px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .restore-link:hover { opacity: 0.8; }
+
+    /* ── Legal / fine print ── */
+    .legal {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.6;
+      margin-top: 12px;
+      margin-bottom: 8px;
+      padding: 0 8px;
+    }
+
+    .legal a {
+      color: var(--text-muted);
+      text-decoration: underline;
+    }
+
+    /* ── Skip link ── */
+    .skip-link {
+      font-size: 12px;
+      color: var(--text-dim);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .skip-link:hover { color: var(--text-muted); }
+
+    /* ── Error banner ── */
+    .error-banner {
+      display: none;
+      width: 100%;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #FCA5A5;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    /* ── Success overlay ── */
+    #success-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(145deg, #0A0A0F, #13131A);
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .success-emoji {
+      font-size: 72px;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .success-title {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .success-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Success overlay (shown after purchase) -->
+  <div id="success-overlay">
+    <div class="success-emoji">🎉</div>
+    <div class="success-title">You're in!</div>
+    <div class="success-sub">Welcome to Household Hub Premium.<br>Your free trial has started.</div>
+  </div>
+
+  <div class="paywall-scroll">
+    <div class="paywall-inner">
+
+      <!-- App icon -->
+      <div class="app-icon">🏠</div>
+
+      <!-- App name -->
+      <div class="app-name">Household Hub</div>
+
+      <!-- Headline -->
+      <h1 class="headline">
+        <span>Manage your home,<br>together.</span>
+      </h1>
+
+      <!-- Features -->
+      <div class="features">
+        <div class="feature-item">
+          <div class="feature-icon">🧹</div>
+          <div class="feature-text">
+            <div class="feature-title">Chore tracking for the whole family</div>
+            <div class="feature-desc">Assign tasks, track completion, and reward kids with points for every chore done.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">📅</div>
+          <div class="feature-text">
+            <div class="feature-title">Shared calendar &amp; schedule</div>
+            <div class="feature-desc">Keep everyone in sync with events, practices, and appointments on a shared weekly view.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🛒</div>
+          <div class="feature-text">
+            <div class="feature-title">Smart grocery lists</div>
+            <div class="feature-desc">Add items by category, check them off as you shop, and see who added what.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🏆</div>
+          <div class="feature-text">
+            <div class="feature-title">Rewards &amp; points system</div>
+            <div class="feature-desc">Motivate kids with a points bank they can spend on rewards you choose — screen time, treats, and more.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing label -->
+      <div class="pricing-label">Choose your plan</div>
+
+      <!-- Pricing toggle -->
+      <div class="pricing-toggle">
+        <!-- Annual (selected by default) -->
+        <div class="pricing-option selected-annual" id="opt-annual" onclick="selectPlan('annual')">
+          <div class="pricing-badge">Best Value</div>
+          <div class="pricing-check">✓</div>
+          <div class="pricing-period">Annual</div>
+          <div class="pricing-amount">$24.99</div>
+          <div class="pricing-per">per year</div>
+          <div class="pricing-save">Save 30% vs monthly</div>
+        </div>
+
+        <!-- Monthly -->
+        <div class="pricing-option" id="opt-monthly" onclick="selectPlan('monthly')">
+          <div class="pricing-check">✓</div>
+          <div class="pricing-period">Monthly</div>
+          <div class="pricing-amount">$2.99</div>
+          <div class="pricing-per">per month</div>
+          <div class="pricing-save" style="opacity:0">—</div>
+        </div>
+      </div>
+
+      <!-- Trial callout -->
+      <div class="trial-note">
+        🎁 <strong>7-day free trial included.</strong><br>
+        Cancel any time before it ends — you won't be charged.
+      </div>
+
+      <!-- Error banner -->
+      <div class="error-banner" id="error-banner"></div>
+
+      <!-- CTA Button -->
+      <button class="cta-button" id="cta-btn" onclick="handleStartTrial()">
+        <span class="btn-text">Start 7-Day Free Trial</span>
+        <div class="btn-spinner"></div>
+      </button>
+
+      <!-- Restore link -->
+      <button class="restore-link" onclick="handleRestore()">Restore Purchases</button>
+
+      <!-- Legal -->
+      <p class="legal">
+        Subscription auto-renews unless cancelled at least 24 hours before the end of the current period.
+        Manage or cancel anytime in your device settings.<br><br>
+        By continuing you agree to our
+        <a href="https://householdhub.app/terms" target="_blank">Terms of Service</a> and
+        <a href="https://householdhub.app/privacy" target="_blank">Privacy Policy</a>.
+      </p>
+
+      <!-- Skip / Maybe later -->
+      <button class="skip-link" onclick="handleSkip()">Maybe later</button>
+
+    </div>
+  </div>
+
+  <!-- RevenueCat SDK -->
+  <script src="subscriptions.js"></script>
+
+  <script>
+    "use strict";
+
+    // ── State ──────────────────────────────────────────────────────
+    let _selectedPlan = "annual"; // default
+
+    // ── Plan selection ────────────────────────────────────────────
+    function selectPlan(plan) {
+      _selectedPlan = plan;
+
+      const annualEl  = document.getElementById("opt-annual");
+      const monthlyEl = document.getElementById("opt-monthly");
+
+      if (plan === "annual") {
+        annualEl.className  = "pricing-option selected-annual";
+        monthlyEl.className = "pricing-option";
+      } else {
+        monthlyEl.className = "pricing-option selected-monthly";
+        annualEl.className  = "pricing-option";
+      }
+    }
+
+    // ── CTA: Start Free Trial ─────────────────────────────────────
+    async function handleStartTrial() {
+      const btn    = document.getElementById("cta-btn");
+      const errBnr = document.getElementById("error-banner");
+
+      // Loading state
+      btn.disabled = true;
+      btn.classList.add("loading");
+      errBnr.style.display = "none";
+
+      try {
+        await HHSubscriptions.init();
+        const result = await HHSubscriptions.startFreeTrial(_selectedPlan);
+
+        if (result.userCancelled) {
+          // User cancelled — just reset quietly
+          resetButton();
+          return;
+        }
+
+        if (!result.success) {
+          showError(result.error || "Purchase could not be completed. Please try again.");
+          resetButton();
+          return;
+        }
+
+        // SUCCESS
+        showSuccess();
+
+      } catch (err) {
+        showError("Something went wrong. Please try again.");
+        console.error("[Paywall] handleStartTrial error:", err);
+        resetButton();
+      }
+    }
+
+    // ── Restore purchases ─────────────────────────────────────────
+    async function handleRestore() {
+      const errBnr = document.getElementById("error-banner");
+      const btn    = document.getElementById("cta-btn");
+
+      btn.disabled = true;
+      errBnr.style.display = "none";
+
+      try {
+        await HHSubscriptions.init();
+        const result = await HHSubscriptions.restorePurchases();
+
+        if (result.active) {
+          showSuccess();
+        } else {
+          showError("No active subscription found for this account.");
+          resetButton();
+        }
+      } catch (err) {
+        showError("Could not restore purchases. Please try again.");
+        console.error("[Paywall] handleRestore error:", err);
+        resetButton();
+      }
+    }
+
+    // ── Skip (maybe later) ────────────────────────────────────────
+    function handleSkip() {
+      // Log that the user chose to skip (you could use analytics here)
+      console.info("[Paywall] User chose to skip subscription");
+      // Mark that we've shown the paywall this session so we don't loop
+      sessionStorage.setItem("hh_paywall_skipped", "1");
+      navigateToApp();
+    }
+
+    // ── Navigation ────────────────────────────────────────────────
+    function navigateToApp() {
+      window.location.href = "index.html";
+    }
+
+    // ── Success state ─────────────────────────────────────────────
+    function showSuccess() {
+      const overlay = document.getElementById("success-overlay");
+      overlay.style.display = "flex";
+
+      // Navigate to app after a moment
+      setTimeout(navigateToApp, 2200);
+    }
+
+    // ── Error display ─────────────────────────────────────────────
+    function showError(msg) {
+      const errBnr = document.getElementById("error-banner");
+      errBnr.textContent   = msg;
+      errBnr.style.display = "block";
+    }
+
+    function resetButton() {
+      const btn = document.getElementById("cta-btn");
+      btn.disabled = false;
+      btn.classList.remove("loading");
+    }
+
+    // ── Init ──────────────────────────────────────────────────────
+    (async function init() {
+      // Pre-init RevenueCat in background so purchase is faster
+      try {
+        await HHSubscriptions.init();
+
+        // Optionally update price strings from live offerings
+        const { monthly, annual } = await HHSubscriptions.getOfferings();
+        if (monthly && monthly.product) {
+          const priceEl = document.querySelector("#opt-monthly .pricing-amount");
+          if (priceEl) priceEl.textContent = monthly.product.priceString;
+        }
+        if (annual && annual.product) {
+          const priceEl = document.querySelector("#opt-annual .pricing-amount");
+          if (priceEl) priceEl.textContent = annual.product.priceString;
+        }
+      } catch (err) {
+        console.warn("[Paywall] Pre-init failed, prices stay as hardcoded defaults:", err);
+      }
+    })();
+  </script>
+
+</body>
+</html>

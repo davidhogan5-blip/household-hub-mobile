@@ -1,0 +1,30 @@
+{
+  "name": "household-hub-mobile",
+  "version": "1.0.0",
+  "description": "Household Hub — Family management app with RevenueCat subscriptions",
+  "scripts": {
+    "build": "echo 'No build step required for vanilla JS'",
+    "sync": "npx cap sync",
+    "open:ios": "npx cap open ios",
+    "open:android": "npx cap open android",
+    "run:ios": "npx cap run ios",
+    "run:android": "npx cap run android",
+    "add:ios": "npx cap add ios",
+    "add:android": "npx cap add android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/ios": "^6.0.0",
+    "@capacitor/keyboard": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0",
+    "purchases-capacitor": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  },
+  "keywords": ["capacitor", "mobile", "household", "revenuecat"],
+  "license": "MIT"
+}

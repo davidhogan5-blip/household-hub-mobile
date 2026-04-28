@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src * 'self' 'unsafe-inline' 'unsafe-eval' data: gap: https://ssl.gstatic.com https://api.dicebear.com https://fonts.googleapis.com https://fonts.gstatic.com;">
+  <title>🏠 Household Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Safe area insets for notched phones */
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .top-bar {
+      top: env(safe-area-inset-top);
+    }
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom);
+      height: calc(64px + env(safe-area-inset-bottom));
+    }
+    .main-content {
+      padding-top: calc(60px + env(safe-area-inset-top));
+      padding-bottom: calc(64px + env(safe-area-inset-bottom));
+    }
+    .toast {
+      bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+    /* Loading screen */
+    #app-loading {
+      position: fixed;
+      inset: 0;
+      background: #6366F1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      color: #fff;
+      gap: 16px;
+      transition: opacity 0.3s;
+    }
+    #app-loading .app-loading-logo {
+      font-size: 64px;
+    }
+    #app-loading .app-loading-name {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+    }
+    #app-loading .app-loading-spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading screen (hidden after subscription check) -->
+  <div id="app-loading">
+    <div class="app-loading-logo">🏠</div>
+    <div class="app-loading-name">Household Hub</div>
+    <div class="app-loading-spinner"></div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-logo">🏠 <span>Household Hub</span></div>
+    <div class="top-bar-right">
+      <div id="user-pill" class="user-pill" onclick="showUserSwitcher()">👤 Select User</div>
+      <button class="icon-btn" onclick="showToast('No new notifications')">🔔</button>
+    </div>
+  </div>
+
+  <!-- Side Nav (desktop) -->
+  <nav class="side-nav">
+    <div class="side-nav-inner">
+      <button class="nav-tab" data-nav="dashboard" onclick="showView('dashboard')">🏠<span>Dashboard</span></button>
+      <button class="nav-tab" data-nav="chores" onclick="showView('chores')"><span class="chores-icon"><i class="ci-broom">🧹</i><i class="ci-bucket">🪣</i></span><span>Chores</span></button>
+      <button class="nav-tab" data-nav="schedule" onclick="showView('schedule')">📅<span>Schedule</span></button>
+      <button class="nav-tab" data-nav="grocery" onclick="showView('grocery')">🛒<span>Grocery</span></button>
+      <button class="nav-tab" data-nav="rewards" onclick="showView('rewards')">🏆<span>Rewards</span></button>
+      <button class="nav-tab" data-nav="settings" onclick="showView('settings')" style="display:none">⚙️<span>Settings</span></button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content" id="main-content">
+    <div data-view="switcher"></div>
+    <div data-view="dashboard"></div>
+    <div data-view="chores"></div>
+    <div data-view="schedule"></div>
+    <div data-view="grocery"></div>
+    <div data-view="rewards"></div>
+    <div data-view="settings"></div>
+  </main>
+
+  <!-- Bottom Nav (mobile) -->
+  <nav class="bottom-nav">
+    <button class="nav-tab" data-nav="dashboard" onclick="showView('dashboard')">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-label">Home</span>
+    </button>
+    <button class="nav-tab" data-nav="chores" onclick="showView('chores')">
+      <span class="tab-icon"><span class="chores-icon"><i class="ci-broom">🧹</i><i class="ci-bucket">🪣</i></span></span>
+      <span class="tab-label">Chores</span>
+    </button>
+    <button class="nav-tab" data-nav="schedule" onclick="showView('schedule')">
+      <span class="tab-icon">📅</span>
+      <span class="tab-label">Schedule</span>
+    </button>
+    <button class="nav-tab" data-nav="grocery" onclick="showView('grocery')">
+      <span class="tab-icon">🛒</span>
+      <span class="tab-label">Grocery</span>
+    </button>
+    <button class="nav-tab" data-nav="rewards" onclick="showView('rewards')">
+      <span class="tab-icon">🏆</span>
+      <span class="tab-label">Rewards</span>
+    </button>
+    <button class="nav-tab" data-nav="settings" onclick="showView('settings')" style="display:none">
+      <span class="tab-icon">⚙️</span>
+      <span class="tab-label">Settings</span>
+    </button>
+  </nav>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="modal-overlay" style="display:none" onclick="closeModal(event)">
+    <div id="modal-container" class="modal" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999"></canvas>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" style="display:none"></div>
+
+  <!-- Capacitor bridge (injected automatically by native layer, but explicit fallback helps dev) -->
+  <script>
+    // Polyfill for browser testing — Capacitor overwrites this when native
+    if (!window.Capacitor) {
+      window.Capacitor = {
+        isNative: false,
+        isNativePlatform: () => false,
+        getPlatform: () => 'web',
+        Plugins: {},
+      };
+    }
+  </script>
+
+  <!-- RevenueCat subscription layer -->
+  <script src="subscriptions.js"></script>
+
+  <!-- Main app -->
+  <script src="app.js"></script>
+</body>
+</html>
